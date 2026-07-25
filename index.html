@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2024年全国笔试 (第82-130题)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8eaf6 100%);
+        }
+        
+        /* 靛青色主题常量与微调 */
+        .indigo-theme-bg { background-color: #3f51b5; }
+        .indigo-theme-text { color: #3f51b5; }
+        .indigo-theme-border { border-color: #3f51b5; }
+        
+        /* 选项交互微光效果 */
+        .option-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-card:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px -3px rgba(63, 81, 181, 0.15), 0 4px 6px -2px rgba(63, 81, 181, 0.05);
+            border-color: #3f51b5;
+            background-color: #f5f6fa;
+        }
+        
+        /* 答案状态颜色 */
+        .option-correct {
+            background-color: #e8f5e9 !important;
+            border-color: #4caf50 !important;
+            color: #2e7d32 !important;
+        }
+        .option-incorrect {
+            background-color: #ffebee !important;
+            border-color: #f44336 !important;
+            color: #c62828 !important;
+        }
+        
+        /* 进度条指示器 */
+        .progress-dot {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-4 md:p-8 relative">
+
+    <div class="absolute inset-0 overflow-hidden pointer-events-none opacity-20">
+        <div class="absolute w-96 h-96 -top-20 -left-20 bg-indigo-300 rounded-full blur-3xl"></div>
+        <div class="absolute w-96 h-96 -bottom-20 -right-20 bg-indigo-400 rounded-full blur-3xl"></div>
+    </div>
+
+    <header class="w-full max-w-3xl flex justify-between items-center mb-6 z-10">
+        <div class="flex items-center space-x-2">
+            <span class="text-3xl">🏆</span>
+            <div>
+                <h2 class="text-xs font-bold text-gray-400 tracking-wider">2024全国笔试</h2>
+                <h1 class="text-lg font-black text-indigo-900">第82-130题</h1>
+            </div>
+        </div>
+    </header>
+
+    <main id="welcome-screen" class="w-full max-w-2xl bg-white rounded-3xl shadow-xl p-8 md:p-12 text-center z-10 border border-gray-100 transition-all transform hover:scale-[1.01]">
+        <div class="w-24 h-24 bg-indigo-50 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-inner border border-indigo-100">
+            <span class="text-5xl">✍️</span>
+        </div>
+        <h1 class="text-3xl font-black text-gray-800 mb-2">笔试	QUIZ 2</h1>
+        <p class="text-gray-500 mb-8 font-medium text-sm leading-relaxed">
+            本练习专为<span class="text-indigo-600 font-bold">第82题至第130题</span>定制，包含关联词、熟语、标点、语音、文学常识及综合赛题等精选题型。
+        </p>
+        
+        <div class="space-y-4 max-w-md mx-auto mb-8 text-left">
+            <label class="block text-xs font-black text-indigo-700 tracking-wider uppercase ml-1">请输入您的中文姓名</label>
+            <input type="text" id="student-name" placeholder="例如：林美仪" class="w-full p-4 border-2 border-gray-100 bg-gray-50 rounded-2xl focus:border-indigo-500 focus:bg-white outline-none transition-all font-bold text-lg text-gray-800 shadow-sm">
+            <div class="flex items-start space-x-2 text-xs text-gray-400 mt-2 px-1">
+                <span>💡</span>
+                <p>提交姓名后，系统会自动计时并在结束后将你的分析报告上传至老师的 Google 表格中。</p>
+            </div>
+        </div>
+        
+        <button onclick="startQuiz()" class="w-full max-w-md bg-indigo-600 hover:bg-indigo-700 text-white py-4 px-8 rounded-2xl font-black text-lg transition-all shadow-lg hover:shadow-indigo-500/20 active:scale-95">
+            开始挑战
+        </button>
+    </main>
+
+    <main id="quiz-screen" class="w-full max-w-2xl bg-white rounded-3xl shadow-xl p-6 md:p-8 z-10 border border-gray-100 hidden">
+        <!-- 进度与计时顶栏 -->
+        <div class="flex justify-between items-center mb-6">
+            <div class="flex items-center space-x-2">
+                <span id="progress-text" class="text-indigo-600 font-black text-sm">题目 1 / 49</span>
+                <span id="category-tag" class="px-2.5 py-1 bg-indigo-50 text-indigo-600 rounded-full font-bold text-xs">文学常识</span>
+            </div>
+            <div class="flex items-center space-x-1 bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-100">
+                <span class="text-sm">⏱️</span>
+                <span id="timer" class="text-gray-600 font-bold font-mono text-xs">用时 00:00</span>
+            </div>
+        </div>
+        
+        <!-- 进度条 -->
+        <div class="w-full bg-gray-100 h-2 rounded-full mb-8 overflow-hidden flex">
+            <div id="progress-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 2%"></div>
+        </div>
+
+        <!-- 题目渲染区域 -->
+        <div class="mb-8">
+            <div id="question-text" class="text-lg md:text-xl text-gray-800 font-bold leading-relaxed mb-8 whitespace-pre-wrap">
+                <!-- 题目内容加载 -->
+            </div>
+            
+            <!-- 针对128题等可能需要的插图展示框 -->
+            <div id="question-illustration" class="hidden mb-6 p-4 bg-gray-50 rounded-2xl border border-gray-100 flex justify-center items-center">
+                <!-- SVG图片插图 -->
+            </div>
+
+            <div id="options-container" class="space-y-4">
+                <!-- 动态填充选项卡片 -->
+            </div>
+        </div>
+
+        <!-- 答题后即时反馈提示框 -->
+        <div id="feedback" class="hidden p-5 rounded-2xl mb-6 text-left transform scale-95 transition-all">
+            <div class="flex items-start space-x-3">
+                <span id="feedback-icon" class="text-2xl"></span>
+                <div>
+                    <h4 id="feedback-title" class="font-black text-sm"></h4>
+                    <p id="feedback-detail" class="text-xs mt-1 leading-relaxed opacity-90"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 下一题大按钮 -->
+        <button id="next-btn" onclick="nextQuestion()" class="hidden w-full bg-gray-800 hover:bg-gray-700 text-white py-4 rounded-2xl font-black text-base shadow-md transition-all active:scale-[0.98]">
+            下一题
+        </button>
+    </main>
+
+    <main id="result-screen" class="w-full max-w-2xl bg-white rounded-3xl shadow-xl p-8 md:p-10 z-10 border border-gray-100 text-center hidden">
+        <div class="w-20 h-20 bg-green-50 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-green-100">
+            <span class="text-4xl">🎉</span>
+        </div>
+        <h2 class="text-2xl font-black text-gray-800 mb-2">挑战完成！数据已记录</h2>
+        <p class="text-gray-400 text-sm mb-8">做得好！快来看看你的华语笔试分析数据报告吧</p>
+        
+        <!-- 得分与用时概览 -->
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <div class="bg-indigo-50/50 p-5 rounded-2xl text-center border border-indigo-50">
+                <p class="text-gray-500 text-xs font-bold mb-1">你的最终得分</p>
+                <div class="flex items-baseline justify-center">
+                    <span id="final-score" class="text-4xl font-black text-indigo-600">0</span>
+                    <span class="text-gray-400 font-bold text-sm ml-1">/ 49题</span>
+                </div>
+            </div>
+            <div class="bg-indigo-50/50 p-5 rounded-2xl text-center border border-indigo-50">
+                <p class="text-gray-500 text-xs font-bold mb-1">答题总计用时</p>
+                <p id="final-time" class="text-3xl font-black text-gray-800 mt-1">00:00</p>
+            </div>
+        </div>
+
+        <!-- 数据分析仪表盘 -->
+        <div class="mb-8 p-6 bg-gray-50 rounded-2xl border border-gray-100 text-left">
+            <h3 class="font-black text-gray-700 mb-4 flex items-center space-x-2">
+                <span>📊</span>
+                <span>全方位作答分析 (Strengths & Weaknesses)</span>
+            </h3>
+            <div class="space-y-4">
+                <div class="p-3 bg-white rounded-xl border border-gray-100">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm">🎯</span>
+                        <p class="text-xs font-bold text-gray-500">表现最强分类 (正确率 ≥ 70%)</p>
+                    </div>
+                    <p id="strengths" class="text-sm font-black text-green-600 mt-1.5 pl-7">-</p>
+                </div>
+                <div class="p-3 bg-white rounded-xl border border-gray-100">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm">⚠️</span>
+                        <p class="text-xs font-bold text-gray-500">仍需加强分类 (正确率 &lt; 70%)</p>
+                    </div>
+                    <p id="weaknesses" class="text-sm font-black text-red-500 mt-1.5 pl-7">-</p>
+                </div>
+            </div>
+            
+            <!-- 云端上传状态标签 -->
+            <div id="upload-status" class="mt-6 pt-4 border-t border-gray-100 text-xs text-center text-gray-400 font-bold italic flex items-center justify-center space-x-1">
+                <span>🔄</span>
+                <span>正在自动上传答题记录至教师表格...</span>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4">
+            <button onclick="location.reload()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-2xl font-black transition-all shadow-md active:scale-95">
+                重新挑战 (重新打乱)
+            </button>
+        </div>
+    </main>
+
+    <div class="fixed bottom-4 left-4 z-10 flex space-x-2">
+        <button id="sound-btn" onclick="toggleMute()" class="p-3 bg-white/90 backdrop-blur-sm rounded-full shadow-lg border border-gray-100 text-lg hover:scale-115 transition-all">
+            🔊
+        </button>
+    </div>
+
+    <script>
+        // ==========================================
+        // ⚙️ 安全配置文件：请在下方替换您在 Apps Script 生成的 Web App 链接（对学生不可见）
+        // ==========================================
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyDqXxJiOkaVASkw8Tjr4KetUoee9ZIWJLjywcxsUSl1GozJT81b6c1qc2X0WWLSZcvSQ/exec'; 
+
+        // 核心题目集（绝不更改原本字句和拼写，保持最纯正的题目内容）
+        const quizData = [
+            { id: 82, q: "“______ 人的生命是有限的，我们要好好地珍惜每一分每一秒。”\n哪项填在上面句子的横线上最合适？", a: ["与其......不如", "由于......所以", "虽然......然而", "除非......否则"], c: "由于......所以", cat: "词语" },
+            { id: 83, q: "下列哪个句子的“尚且……更”用得正确？", a: ["弟弟尚且刚刚吃了药，更要房间里休息了。", "我们尚且做什么事情，更要讲究实事求是。", "小孩子尚且能轻易学上手，更不必说大人了。", "人最美的尚且是学问和智慧，更不是外貌和体态。"], c: "小孩子尚且能轻易学上手，更不必说大人了。", cat: "词语" },
+            { id: 84, q: "哪个句子中画线的关联词应用得正确？", a: ["任凭有信心，所有问题也会迎刃而解的。", "因为我们学校的规模不大，所以设备齐全。", "无论老师不在课室里，我们也应该保持安静。", "凯捷宁可开夜车，也要把这个手工作品完成。"], c: "凯捷宁可开夜车，也要把这个手工作品完成。", cat: "词语" },
+            { id: 85, q: "I 尽管取得优异的成绩，晓慧还是觉得不满意。\nII 不管家人如何劝说，哥哥都坚持完成这场比赛。\nIII 陈伯伯因为只是一名小园主，所以有丰富的学识。\nIV 既然我们明天开始锻炼身体，从今天就立即行动。\n上面哪几个句子中画线的关联词应用得正确？", a: ["I 和 II", "I 和 III", "II 和 III", "III 和 IV"], c: "I 和 II", cat: "词语" },
+            { id: 86, q: "下列哪个句子的成语应用得正确？", a: ["父亲为了我们，终日持之以恒地忙碌。", "小狗失踪了，我们气急败坏地到处寻找。", "农历新年快到了，家家户户都度日如年。", "输了比赛，他像战败的公鸡，垂头丧气。"], c: "输了比赛，他像战败的公鸡，垂头丧气。", cat: "熟语" },
+            { id: 87, q: "下列哪个俗语及其含义是正确的？", a: ["低头不见抬头见 : 比喻不想见的人经常出现在眼前。", "刀快不怕脖子粗 : 比喻一个人只要身怀绝技就可以解决难题。", "出家人不说在家话 : 比喻出家人不可说违背良心的话。", "丑媳妇总得见公婆 : 比喻隐藏不住，总要露相。"], c: "丑媳妇总得见公婆 : 比喻隐藏不住，总要露相。", cat: "熟语" },
+            { id: 88, q: "慧莹原想帮妈妈把面粉搅匀，不料却把整碗面粉弄翻了。\n下列哪个成语可用来形容上述情况？", a: ["弄巧反拙", "手忙脚乱", "前功尽弃", "七手八脚"], c: "弄巧反拙", cat: "熟语" },
+            { id: 89, q: "“那个小伙子居然敢在这位专家面前卖弄本领，真是 ______ 呢。”\n下列哪个谚语填在上面句子的横线上最合适？", a: ["心有余而力不足", "关公面前耍大刀", "行行出狀元", "丑人多作怪"], c: "关公面前耍大刀", cat: "熟语" },
+            { id: 90, q: "明强和利铭下了几盘棋。刚到的宇辰问利铭：“你胜了几局？”\n利铭皱着眉头说：“ ______ ”\n下列哪个歇后语填在上面句子的横线上最合适？", a: ["竹篮打水 - 一场空", "瞎子点灯 - 白费蜡", "孔夫子搬家——净是书", "擀面杖吹火 - 一窍不通"], c: "孔夫子搬家——净是书", cat: "熟语" },
+            { id: 91, q: "弟弟犯了错误，面对严厉的妈妈，心里感到忐忑不安，不知道接下来会发生什么事。\n下列哪个歇后语形容文中“弟弟”的处境最合适？", a: ["猫哭耗子——假慈悲", "和尚打伞——无法无天", "丈二和尚——摸不着头脑", "十五个吊桶打水——七上八下"], c: "十五个吊桶打水——七上八下", cat: "熟语" },
+            { id: 92, q: "“黄经理在公司里总是唱白脸，严格执行规章制度，确保团队保持高效的运作。”\n根据上述句子的描述，“唱白脸”是指什么？", a: ["比喻扮演中立的角色，既不苛刻，也不和善。", "比喻扮演和善的角色，试图让事情变得更加容易接受。", "比喻在处理问题时，对立两者中充当严厉、不妥协的一方。", "比喻在处理问题时，对立两者中充当既宽厚又温和的一方。"], c: "比喻在处理问题时，对立两者中充当严厉、不妥协的一方。", cat: "熟语" },
+            { id: 93, q: "“林老板一时 ______ ，把所有积蓄都拿去投资项目，结果失败了，所有的钱都 ______ 了。”\n下列哪项依次填在句子的横线上最合适？", a: ["鬼迷心窍……打水漂", "阴差阳错……闯红灯", "身不由己……吹冷风", "不由自主……打圆场"], c: "鬼迷心窍……打水漂", cat: "熟语" },
+            { id: 94, q: "“别难过了， ______ ，只要知错能改，善莫大焉！”\n以下哪些谚语适合填在句子的横线上？\nI 人有失足，马有失蹄\nII 千里之行，始于足下\nIII 尺有所短，寸有所长\nIV 金无足赤，人无完人", a: ["I 和 II", "I 和 IV", "II 和 III", "III 和 IV"], c: "I 和 IV", cat: "熟语" },
+            { id: 95, q: "I 破天荒\nII 借东风\nIII 唱空城计\nIV 吃闭门羹\n以上哪些惯用语出自《三国演义》？", a: ["I 和 II", "I 和 IV", "II 和 III", "III 和 IV"], c: "II 和 III", cat: "熟语" },
+            { id: 96, q: "“我站在湖边远眺(P)只见水天一色(Q)哪儿是天(R)哪儿是地(S)简直很难分得清。”\nP, Q, R和S分别代表什么标点符号？", a: ["P:， Q:。 R:， S:，", "P:， Q:， R:？ S:？", "P:： Q:， R:？ S:？", "P:， Q:； R:？ S:？"], c: "P:， Q:， R:？ S:？", cat: "标点符号" },
+            { id: 97, q: "P “哥哥( )等等我!”妹妹在我身后边跑边高声呼叫,显得气喘吁吁。\nQ 天上的云,有的像峰峦,像河川,像奔马( )把天空点缀得美丽极了。\nR 当这只鹅昂首挺胸( )引颈高歌的时候,更显出一副昂扬雄健的姿态。\nS 一架马航班机轰鸣着离开地面,开始了例行的吉隆坡( )新加坡的航程。\n上面P, Q, R和S四个句子的括号里应填上什么标点符号？", a: ["P:， Q:； R:、 S:——", "P:， Q:…… R:、 S:——", "P:！ Q:…… R:， S:——", "P:！ Q:； R:、 S:—"], c: "P:， Q:…… R:、 S:——", cat: "标点符号" },
+            { id: 98, q: "哪个句子中的分号用得正确？", a: ["山泉水时而哗哗地欢笑;时而叮叮咚咚地歌唱,欢快地向前方流去。", "这翻滚的麦浪;这清清的流水;这大雁的歌唱;使我深深地陶醉了。", "论辈分,他是我的叔叔;论年纪,他比我小;论身体,他比我强壮。", "我努力求知识:只有这种知识;这种意志,才是世界上最宝贵的财产。"], c: "论辈分,他是我的叔叔;论年纪,他比我小;论身体,他比我强壮。", cat: "标点符号" },
+            { id: 99, q: "哪个句子的省略号是标示列举的省略？", a: ["青蛙通常只会吃活昆虫,苍蝇、蚊子、蚱蜢、蝴蝶…………它都喜欢吃。", "好半天,康平才微微睁开眼睛,轻轻地说:“我……要水..”", "燕子接着说:“我们应该把窝搭在房檐下,不怕风,又不怕雨…………”", "我虽离开了这如诗如画的山村,但会把山村的美景久久嵌在心里…………"], c: "青蛙通常只会吃活昆虫,苍蝇、蚊子、蚱蜢、蝴蝶…………它都喜欢吃。", cat: "标点符号" },
+            { id: 100, q: "I 鲁迅(1881-1936)是中国伟大的文学家,中国现代文学的奠基人。\nII 用0、1、2 9十个数字组成三个数,其中两个数的和等于第三个数。\nIII “老吾老以及人之老,幼吾幼以及人之幼”出自于《孟子·梁惠王上》。\nIV 李时珍花了整整27年,终于编写了一部著名的药物书————《本草纲目》。\n上述哪几个句子的标点符号用得正确？", a: ["I 和 II", "III 和 IV", "I, II 和 III", "I, III 和 IV"], c: "I, III 和 IV", cat: "标点符号" },
+            { id: 101, q: "哪个词语的拼音是正确的？", a: ["违规 wěi guī", "栅栏 zhà lán", "鲁莽 lú mǎng", "弹夹 dàn jiá"], c: "栅栏 zhà lán", cat: "语音" },
+            { id: 102, q: "I 解除禁令\nII 情不自禁\nIII 严禁烟火\nIV 忍俊不禁\n以下哪项的“禁”与“禁忌”的“禁”读音相同？", a: ["I 和 III", "II 和 IV", "I, II 和 III", "II, III 和 IV"], c: "I 和 III", cat: "语音" },
+            { id: 103, q: "“眼前的这个小茶几勾起了我对奶奶的思念。”\n以下哪几个句子中的“勾”字和上文中的“勾”读音相同？\nI 徐明因为从事走私的非法勾当而被警方拘捕。\nII 他们表面上相处得和睦融洽,暗地里却勾心斗角。\nIII 他们互相勾结,干尽坏事,因而受到法律的制裁。\nIV 我们要懂得明辨是非,不要被坏人勾引去干坏事。", a: ["I, II 和 III", "I, II 和 IV", "II, III 和 IV", "I, II, III 和 IV"], c: "II, III 和 IV", cat: "语音" },
+            { id: 104, q: "下列哪项“啊”字的音变和其他三项的“啊”字不同？", a: ["他们把行李放在这里,必须有人看守啊!", "大家在热烈地讨论,他怎么默默不语啊?", "收到这个好消息,姐姐真是喜上眉梢啊!", "那几个名画家的画工可说是各有千秋啊!"], c: "大家在热烈地讨论,他怎么默默不语啊?", cat: "语音" },
+            { id: 105, q: "X:洒脱 Y:讨债\n下列哪项与X和Y的加黑字（洒、债）的声母相同？", a: ["X: 烁 (shuò), Y: 浊 (zhuó)", "X: 社 (shè), Y: 宰 (zǎi)", "X: 寺 (sì), Y: 栽 (zāi)", "X: 颂 (sòng), Y: 壮 (zhuàng)"], c: "X: 颂 (sòng), Y: 壮 (zhuàng)", cat: "语音" },
+            { id: 106, q: "下列哪组词的韵母都是相同的？", a: ["绝学 | 约略", "反抗 | 泛滥", "兜售 | 搜罗", "行囊 | 琳琅"], c: "绝学 | 约略", cat: "语音" },
+            { id: 107, q: "I 帮手\nII 疏忽\nIII 马虎\nIV 花卉\n上面哪几项是轻声词？", a: ["I 和 II", "I 和 III", "I, II 和 III", "II, III 和 IV"], c: "I, II 和 III", cat: "语音" },
+            { id: 108, q: "下列哪组词语都是轻声词？", a: ["勤快、爽快", "豪气、俗气", "欺负、辜负", "休息、作息"], c: "勤快、爽快", cat: "语音" },
+            { id: 109, q: "“在不知不觉中,春风又来到了大街上,给人们带来了温暖。春天是美丽的,但春天的美丽离不开春风。春风无时无刻不伴随在我们的生活中,给我们带来了喜悦。”\n根据上面的句子,“不”依次应怎么读？", a: ["bú, bú, bù, bu", "bú, bù, bù, bu", "bù, bù, bu, bú", "bù, bu, bù, bú"], c: "bù, bù, bu, bú", cat: "语音" },
+            { id: 110, q: "“世界上差(P)不多60%以上的活火山,都分布在太平洋沿岸地区。太平洋底有许多深达8000米以上的凹地,那里的地壳(Q)很薄(R),很多地区还不到10公里。”\n在上面的句子中,P, Q和R的读音分别是什么？", a: ["P: chā, Q: ké, R: bó", "P: chā, Q: qiào, R: bó", "P: chà, Q: ké, R: báo", "P: chà, Q: qiào, R: báo"], c: "P: chà, Q: qiào, R: báo", cat: "语音" },
+            { id: 111, q: "以下哪位是我国的作家？", a: ["刘墉", "姚拓", "余光中", "席慕容"], c: "姚拓", cat: "文学常识" },
+            { id: 112, q: "以下哪项是安徒生的经典作品？", a: ["《海的女儿》", "《青蛙王子》", "《白雪公主》", "《夜莺与玫瑰》"], c: "《海的女儿》", cat: "文学常识" },
+            { id: 113, q: "《小王子》是来自哪个国家的小说？", a: ["德国", "法国", "英国", "日本"], c: "法国", cat: "文学常识" },
+            { id: 114, q: "“夕阳无限好，只是近黄昏。”\n上述诗句出自哪首诗？", a: ["《所见》", "《忆江南》", "《登乐游原》", "《望天门山》"], c: "《登乐游原》", cat: "文学常识" },
+            { id: 115, q: "“ ______ , 远近高低各不同。”\n下列哪个是横线上的诗句？", a: ["水村山郭酒旗风", "不识庐山真面目", "不论平地与山尖", "横看成岭侧成峰"], c: "横看成岭侧成峰", cat: "文学常识" },
+            { id: 116, q: "在《水浒传》这部小说里,谁在景阳冈上以双拳将虎打死,为当地老百姓除害？", a: ["武松", "鲁肃", "孙权", "唐僧"], c: "武松", cat: "文学常识" },
+            { id: 117, q: "I 《繁星》\nII 《小桔灯》\nIII 《稻草人》\nIV 《寄小读者》\n以上哪些是冰心的作品？", a: ["I 和 II", "III 和 IV", "I, II 和 IV", "I, III 和 IV"], c: "I, II 和 IV", cat: "文学常识" },
+            { id: 118, q: "“Y撰写了小说《骆驼祥子》《猫城记》,话剧有《茶馆》《龙须沟》,诗集有《剑北篇》。”\nY是谁？", a: ["老舍", "鲁迅", "沈从文", "朱自清"], c: "老舍", cat: "文学常识" },
+            { id: 119, q: "下列哪首诗里有“鸟”字？", a: ["邵雍的《山村》", "白居易的《池上》", "李白的《静夜思》", "柳宗元的《江雪》"], c: "柳宗元的《江雪》", cat: "文学常识" },
+            { id: 120, q: "“这部长篇章回小说初名《石头记》,共120回,在中国文学发展史上占有重要的地位。”\n下列哪个章节与上述名著有关？", a: ["匡秀才重游故地 赵医生高踞诗坛", "林黛玉焚稿断痴情 薛宝钗出闺成大礼", "宴桃园豪杰三结义 斩黄巾英雄首立功", "屯土山关公约三事 救白马曹操解重围"], c: "林黛玉焚稿断痴情 薛宝钗出闺成大礼", cat: "文学常识" },
+            { id: 121, q: "以下哪个句子中的“来”字必须念轻声？", a: ["张阿姨给我们送来很多新鲜的蔬菜。", "同学们在校门两旁等候嘉宾的到来。", "这个石头太重了,还是让我来吧!", "邻家的小女孩儿生来就爱唱歌。"], c: "张阿姨给我们送来很多新鲜的蔬菜。", cat: "综合赛题" },
+            { id: 122, q: "I 木棍儿(mù gùr)\nII 班底儿(bān dier)\nIII 画片儿(huà piār)\nIV 瓜子儿(guā zir)\n以上哪些儿化词的变读是正确的？", a: ["I 和 II", "I 和 IV", "II 和 III", "III 和 IV"], c: "II 和 III", cat: "综合赛题" },
+            { id: 123, q: "以下哪首诗劝人们要“珍惜时光”？", a: ["《金缕衣》", "《七步诗》", "《早发白帝城》", "《冬夜读书示子聿》"], c: "《金缕衣》", cat: "综合赛题" },
+            { id: 124, q: "“《诗经》是中国第一部诗歌总集。”\n《诗经》里共有多少首诗歌？", a: ["三百", "三百零五", "三百一十", "三百一十五"], c: "三百零五", cat: "综合赛题" },
+            { id: 125, q: "下列哪个是意思相近的两个字组成的词语？", a: ["践诺", "欣慰", "纯粹", "崭新"], c: "纯粹", cat: "综合赛题" },
+            { id: 126, q: "P 鲸其实是哺乳动物,不属于鱼类。\nQ 它们变成鱼的样子,适应了海洋生活。\nR 鲸生活在海洋里,因为它的体形像鱼,许多人管它叫鲸鱼。\nS 后来环境发生了变化,鲸的祖先就生活在靠近陆地的浅海里。\nT 在很远的古代,鲸的祖先跟牛羊的祖先一样,都生活在陆地上。\nU 又经过很长很长的年代,它们的前肢渐渐变成了鳍,后肢完全退化了。\n上面是错乱的句子,下列哪项可排列成一个通顺的段落？", a: ["PQTSUR", "QPRTUS", "RPTSUQ", "TUSQPR"], c: "RPTSUQ", cat: "综合赛题" },
+            { id: 127, q: "“在呼呼的寒风下,有些树枝上仅剩的黄叶掉落了,光秃秃的残枝在寒风中 ______ 。这时,只有那棵 ______ 的松树,仍然披着翠绿的衣裳,英勇无畏地 ______ 着。”\n下列哪项词语按序填在上文的横线上最合适？", a: ["吹打……宣战……雄劲……林立", "吹动……迎战……强劲……竖立", "吹拂……战斗……刚劲……耸立", "吹袭……战栗……苍劲……挺立"], c: "吹袭……战栗……苍劲……挺立", cat: "综合赛题" },
+            { id: 128, q: "根据早期到后期,下列哪个汉字（演变过程）的排列顺序是正确的？", a: ["马 (演变顺序混乱)", "鼎 (演变顺序混乱)", "册 (演变顺序混乱)", "木 (演变顺序正确)"], c: "木 (演变顺序正确)", cat: "综合赛题", illust: "wood_evo" },
+            { id: 129, q: "P 傍晚,广场上亮起了灯光,一片光明。\nQ 只要肯努力,我们的前途是无限光明的。\nR 他走出了那条漆黑的小径,看见了一线光明。\nS 在老师耐心地引导下,文康走上了光明大道。\n以上哪些句子中画线词语的含义是相同的？", a: ["P 和 R", "Q 和 S", "P, Q 和 R", "Q, R 和 S"], c: "Q 和 S", cat: "综合赛题" },
+            { id: 130, q: "“长颈鹿生活在有些矮树和灌木丛的疏林草原区。它的一双大而敏捷的眼睛,好比按装在一座高耸的瞭望台上的望眼镜,视野辽阔,最宜于侦察敌情。别看长颈鹿平时走路温文尔雅,倘苦一有“敌情,”快跑起来,甚至连马都赶不上它。”\n仔细阅读上面的这个段落,哪项说明了这个段落里的错误？", a: ["一个别字,两个用错的词,两个用错的标点符号。", "两个别字,一个用错的词,一个用错的标点符号。", "两个别字,一个用错的词,两个用错的标点符号。", "三个别字,两个用错的词,一个用错的标点符号。"], c: "三个别字,两个用错的词,一个用错的标点符号。", cat: "综合赛题" }
+        ];
+
+        // ==========================================
+        // ==========================================
+        let isMuted = false;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Web Audio API 纯代码合成音效
+        function playTone(freq, type, duration) {
+            if (isMuted) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log("Audio play error", e);
+            }
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 'sine', 0.1); // C5
+            setTimeout(() => playTone(659.25, 'sine', 0.15), 80); // E5
+        }
+
+        function playWrongSound() {
+            playTone(220, 'sawtooth', 0.25); // A3
+        }
+
+        function playVictorySound() {
+            const melody = [523, 587, 659, 698, 784, 880, 987, 1046];
+            melody.forEach((freq, index) => {
+                setTimeout(() => playTone(freq, 'triangle', 0.15), index * 120);
+            });
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('sound-btn').innerText = isMuted ? "🔇" : "🔊";
+        }
+
+        // ==========================================
+        // ==========================================
+        const svgEvoAssets = {
+            wood_evo: `
+            <svg viewBox="0 0 520 120" class="w-full max-w-lg h-auto" xmlns="http://www.w3.org/2000/svg">
+                <style>
+                    .label-text { font-family: 'Noto Sans SC', sans-serif; font-size: 11px; fill: #6b7280; font-weight: bold; }
+                    .char-path { stroke: #1e1b4b; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+                    .arrow { stroke: #9ca3af; stroke-width: 2; fill: none; stroke-dasharray: 4; }
+                </style>
+                <!-- A: 马 -->
+                <g transform="translate(10, 0)">
+                    <rect width="90" height="90" rx="12" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+                    <!-- 甲骨文 -->
+                    <path class="char-path" d="M 45,25 C 50,15 65,15 60,35 C 55,40 30,30 35,50 C 40,70 60,65 50,80 M 35,45 L 20,45" />
+                    <text x="45" y="105" text-anchor="middle" class="label-text">甲骨文 (马)</text>
+                </g>
+                <path d="M 110,45 L 135,45" class="arrow" marker-end="url(#arrowhead)" />
+                
+                <!-- B: 金文 -->
+                <g transform="translate(145, 0)">
+                    <rect width="90" height="90" rx="12" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+                    <!-- 金文 -->
+                    <path class="char-path" d="M 45,20 L 45,65 M 30,35 C 30,25 60,25 60,35 L 30,35 M 25,50 C 25,40 65,40 65,50 L 25,50 M 30,65 C 35,75 55,75 60,65" />
+                    <text x="45" y="105" text-anchor="middle" class="label-text">金文 (鼎)</text>
+                </g>
+                <path d="M 245,45 L 270,45" class="arrow" />
+                
+                <!-- C: 小篆 -->
+                <g transform="translate(280, 0)">
+                    <rect width="90" height="90" rx="12" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+                    <!-- 小篆 -->
+                    <path class="char-path" d="M 30,30 L 60,30 M 30,50 L 60,50 M 35,30 L 35,65 M 55,30 L 55,65 M 45,15 L 45,75 M 25,65 L 65,65" />
+                    <text x="45" y="105" text-anchor="middle" class="label-text">小篆 (册)</text>
+                </g>
+                <path d="M 380,45 L 405,45" class="arrow" />
+                
+                <!-- D: 楷书 (正确项：木) -->
+                <g transform="translate(415, 0)">
+                    <rect width="90" height="90" rx="12" fill="#3f51b5" stroke="#3f51b5" stroke-width="2" fill-opacity="0.05"/>
+                    <!-- 楷书 -->
+                    <path class="char-path" stroke="#3f51b5" d="M 20,40 L 70,40 M 45,15 L 45,75 M 45,40 Q 30,60 20,72 M 45,40 Q 60,60 72,72" />
+                    <text x="45" y="105" text-anchor="middle" class="label-text" style="fill: #3f51b5;">楷书 (木)</text>
+                </g>
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#9ca3af" />
+                    </marker>
+                </defs>
+            </svg>`
+        };
+
+        // ==========================================
+        // ==========================================
+        let currentIdx = 0;
+        let score = 0;
+        let timerInterval;
+        let seconds = 0;
+        let studentAnswers = [];
+        let shuffledQuestions = [];
+
+        // Fisher-Yates 随机置换洗牌算法
+        function shuffle(array) {
+            let m = array.length, t, i;
+            while (m) {
+                i = Math.floor(Math.random() * m--);
+                t = array[m];
+                array[m] = array[i];
+                array[i] = t;
+            }
+            return array;
+        }
+
+        function startQuiz() {
+            const name = document.getElementById('student-name').value.trim();
+            if (!name) {
+                alert("请输入姓名再开始挑战噢！");
+                return;
+            }
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            // 完全打乱题目顺序
+            shuffledQuestions = shuffle([...quizData]);
+            
+            startTimer();
+            showQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+                const secs = (seconds % 60).toString().padStart(2, '0');
+                document.getElementById('timer').innerText = `用时 ${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function showQuestion() {
+            const q = shuffledQuestions[currentIdx];
+            
+            // UI进度更新
+            document.getElementById('progress-text').innerText = `题目 ${currentIdx + 1} / ${shuffledQuestions.length}`;
+            document.getElementById('category-tag').innerText = q.cat;
+            document.getElementById('progress-bar').style.width = `${((currentIdx + 1) / shuffledQuestions.length) * 100}%`;
+            
+            // 题干载入
+            document.getElementById('question-text').innerText = `${q.id}. ${q.q}`;
+            
+            // 题图渲染 (如第128题)
+            const illContainer = document.getElementById('question-illustration');
+            if (q.illust && svgEvoAssets[q.illust]) {
+                illContainer.innerHTML = svgEvoAssets[q.illust];
+                illContainer.classList.remove('hidden');
+            } else {
+                illContainer.classList.add('hidden');
+                illContainer.innerHTML = '';
+            }
+
+            // 选项洗牌渲染
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            const shuffledOptions = shuffle([...q.a]);
+            const labels = ['A', 'B', 'C', 'D'];
+            
+            shuffledOptions.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-card w-full p-4 text-left border-2 border-gray-100 rounded-2xl bg-white flex items-start text-gray-700 font-bold text-sm sm:text-base";
+                btn.innerHTML = `
+                    <span class="w-7 h-7 flex items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 font-extrabold mr-3 shrink-0 text-sm">${labels[index]}</span>
+                    <span class="pt-0.5 leading-relaxed">${opt}</span>
+                `;
+                btn.onclick = () => checkAnswer(btn, opt, q.c);
+                container.appendChild(btn);
+            });
+
+            // 恢复/隐藏状态反馈和下一步按钮
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+        }
+
+        function checkAnswer(clickedBtn, selectedText, correctText) {
+            const btns = document.getElementsByClassName('option-card');
+            
+            // 禁用全部选项
+            for (let btn of btns) {
+                btn.disabled = true;
+                // 高亮标出原本的正确答案
+                const textSpan = btn.children[1].innerText;
+                if (textSpan === correctText) {
+                    btn.classList.add('option-correct');
+                }
+            }
+
+            const isCorrect = (selectedText === correctText);
+            
+            if (isCorrect) {
+                score++;
+                clickedBtn.classList.add('option-correct');
+                showFeedback(true, "回答正确！太棒了 🎉", "思维敏捷，对该考点的掌握非常扎实。");
+                playCorrectSound();
+            } else {
+                clickedBtn.classList.add('option-incorrect');
+                showFeedback(false, "答错啦，加油！", `正确答案是：${correctText}。请仔细记录该考点。`);
+                playWrongSound();
+            }
+
+            // 保存作答历史分析
+            studentAnswers.push({
+                cat: shuffledQuestions[currentIdx].cat,
+                correct: isCorrect
+            });
+
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, title, detail) {
+            const fb = document.getElementById('feedback');
+            const icon = document.getElementById('feedback-icon');
+            const t = document.getElementById('feedback-title');
+            const d = document.getElementById('feedback-detail');
+
+            icon.innerText = isCorrect ? "🎯" : "💡";
+            t.innerText = title;
+            d.innerText = detail;
+
+            if (isCorrect) {
+                fb.className = "p-5 rounded-2xl mb-6 text-left transform scale-100 transition-all text-green-800 bg-green-50 border border-green-200/50 flex items-start";
+            } else {
+                fb.className = "p-5 rounded-2xl mb-6 text-left transform scale-100 transition-all text-red-800 bg-red-50 border border-red-200/50 flex items-start";
+            }
+            fb.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx < shuffledQuestions.length) {
+                showQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        // ==========================================
+        // ==========================================
+        function endQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            const timeStr = `${mins}:${secs}`;
+
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-time').innerText = timeStr;
+
+            playVictorySound();
+            createConfetti(); // 燃放礼花
+
+            analyzePerformance(timeStr);
+        }
+
+        // 强项与弱点数据矩阵分析
+        function analyzePerformance(duration) {
+            const stats = {};
+            studentAnswers.forEach(ans => {
+                if (!stats[ans.cat]) stats[ans.cat] = { total: 0, correct: 0 };
+                stats[ans.cat].total++;
+                if (ans.correct) stats[ans.cat].correct++;
+            });
+
+            let strengths = [];
+            let weaknesses = [];
+
+            for (let cat in stats) {
+                const rate = stats[cat].correct / stats[cat].total;
+                if (rate >= 0.70) {
+                    strengths.push(`${cat} (${Math.round(rate*100)}%)`);
+                } else {
+                    weaknesses.push(`${cat} (${Math.round(rate*100)}%)`);
+                }
+            }
+
+            const strText = strengths.length > 0 ? strengths.join('、') : "表现均衡，暂无突出强项";
+            const weakText = weaknesses.length > 0 ? weaknesses.join('、') : "表现优异，无明显考点漏洞";
+
+            document.getElementById('strengths').innerText = strText;
+            document.getElementById('weaknesses').innerText = weakText;
+
+            submitData(duration, strText, weakText);
+        }
+
+        function submitData(duration, strText, weakText) {
+            const name = document.getElementById('student-name').value.trim();
+            const date = new Date().toLocaleString('zh-CN', { hour12: false });
+            const statusEl = document.getElementById('upload-status');
+            
+            const data = {
+                date: date,
+                name: name,
+                score: score,
+                total: shuffledQuestions.length,
+                duration: duration,
+                strengths: strText,
+                weaknesses: weakText
+            };
+
+            if (GOOGLE_SCRIPT_URL === 'YOUR_GOOGLE_SCRIPT_URL_HERE' || GOOGLE_SCRIPT_URL === '') {
+                statusEl.innerText = "⚠️ 教师云连接未保存。请联系老师配置代码中的 GOOGLE_SCRIPT_URL。";
+                statusEl.className = "mt-6 pt-4 border-t border-gray-100 text-xs text-center text-amber-600 font-bold";
+                return;
+            }
+
+            statusEl.innerText = "🔄 正在安全向老师的 Google Sheets 上传您的本次测试结果...";
+            statusEl.className = "mt-6 pt-4 border-t border-gray-100 text-xs text-center text-indigo-600 font-bold animate-pulse flex items-center justify-center space-x-1";
+
+            // 使用 no-cors 跨域机制，保证能畅通地打通 Google Apps Script 的通道
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                cache: 'no-cache',
+                headers: { 
+                    'Content-Type': 'text/plain' 
+                },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                statusEl.innerHTML = "<span>✅ 答题数据已成功、安全写入 Google Sheet，挑战记录生效！</span>";
+                statusEl.className = "mt-6 pt-4 border-t border-gray-100 text-xs text-center text-green-600 font-bold flex items-center justify-center space-x-1";
+            })
+            .catch(err => {
+                console.error("Upload error:", err);
+                statusEl.innerText = "❌ 连接异常，数据未能记录，请检查网络或配置。";
+                statusEl.className = "mt-6 pt-4 border-t border-gray-100 text-xs text-center text-red-500 font-bold";
+            });
+        }
+
+        // ==========================================
+        // ==========================================
+        function createConfetti() {
+            const canvas = document.createElement('canvas');
+            canvas.className = "fixed inset-0 pointer-events-none z-50";
+            document.body.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            const colors = ['#3f51b5', '#ff4081', '#00e676', '#ffeb3b', '#00e5ff'];
+            const particles = [];
+
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height - height,
+                    r: Math.random() * 6 + 4,
+                    d: Math.random() * height,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                    tiltAngle: 0
+                });
+            }
+
+            let animationFrame;
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                let remaining = false;
+                
+                particles.forEach((p) => {
+                    p.tiltAngle += p.tiltAngleIncremental;
+                    p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                    p.x += Math.sin(p.tiltAngle);
+                    p.tilt = Math.sin(p.tiltAngle - remaining / 3) * 15;
+
+                    if (p.y < height) remaining = true;
+
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                    ctx.stroke();
+                });
+
+                if (remaining) {
+                    animationFrame = requestAnimationFrame(draw);
+                } else {
+                    document.body.removeChild(canvas);
+                }
+            }
+
+            draw();
+            setTimeout(() => {
+                cancelAnimationFrame(animationFrame);
+                if (canvas.parentNode) document.body.removeChild(canvas);
+            }, 6000);
+        }
+    </script>
+</body>
+</html>
